@@ -55,6 +55,7 @@ var PROMOTERS = {
   14519: 59834  // Vilarō (Baile do Egito)
 };
 var MAX_NOMES = 50;      // limite do próprio VipMe por envio
+var LOTE = 10;           // lista de um nome por vez: quantos vão ao mesmo tempo
 
 var LIMITE_POR_MINUTO = 30;   // pedidos ao VipMe por minuto, no total
 var LIMITE_PEDIDOS_DIA = 2000; // pedidos por dia (cada um gasta 2 chamadas externas)
@@ -134,6 +135,62 @@ function dentroDoLimite(fase, qtdNomes) {
   }
 }
 
+// Pedido pro VipMe (POST em JSON).
+function pedido(rota, dados) {
+  return {
+    url: API + rota,
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(dados),
+    muteHttpExceptions: true
+  };
+}
+
+function lerResposta(r) {
+  var out = {};
+  try { out = JSON.parse(r.getContentText()) || {}; } catch (x) { out = {}; }
+  if (r.getResponseCode() >= 400 && out.success !== false) {
+    out = { success: false, message: 'VipMe indisponível' };
+  }
+  return out;
+}
+
+function enviarVarios(base, nomes) {
+  var p = pedido('AddAttendings', {
+    idEvent: base.idEvent, idList: base.idList, idPromoter: base.idPromoter, names: nomes
+  });
+  return lerResposta(UrlFetchApp.fetch(p.url, p));
+}
+
+// Lista de um nome por envio: manda um a um, em grupos de LOTE ao mesmo tempo
+// (o site desiste depois de 15 s), e junta as respostas no formato do envio de
+// vários. Só é sucesso se nenhum nome falhou de verdade: com falha, o site
+// oferece o WhatsApp com todos os nomes, e o VipMe ignora os repetidos.
+function enviarUmPorVez(base, nomes) {
+  var adicionados = 0, repetidos = [], falha = '';
+  for (var i = 0; i < nomes.length && !falha; i += LOTE) {
+    var grupo = nomes.slice(i, i + LOTE);
+    var respostas = UrlFetchApp.fetchAll(grupo.map(function (nome) {
+      return pedido('AddAttending', {
+        idEvent: base.idEvent, idList: base.idList, idPromoter: base.idPromoter,
+        name: nome, email: '', phone: '', birthday: '', document: ''
+      });
+    }));
+    respostas.forEach(function (r, k) {
+      var o = lerResposta(r);
+      if (o.success) adicionados++;
+      else if (o.alreadyOnList) repetidos.push(grupo[k]);
+      else falha = falha || String(o.message || 'VipMe indisponível');
+    });
+  }
+  return {
+    success: !falha && adicionados > 0,
+    message: falha,
+    addedCount: adicionados,
+    skippedNames: repetidos
+  };
+}
+
 function doPost(e) {
   try {
     var corpo = JSON.parse((e && e.postData && e.postData.contents) || '{}');
@@ -189,17 +246,10 @@ function doPost(e) {
       return responder({ success: false, limited: true, message: 'Muitos envios agora, tente de novo em instantes' });
     }
 
-    var r = UrlFetchApp.fetch(API + 'AddAttendings', {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify({ idEvent: idEvent, idList: idList, idPromoter: PROMOTERS[cfg.idCompany], names: nomes }),
-      muteHttpExceptions: true
-    });
-    var out = {};
-    try { out = JSON.parse(r.getContentText()); } catch (x) { out = {}; }
-    if (r.getResponseCode() >= 400 && out.success !== false) {
-      out = { success: false, message: 'VipMe indisponível' };
-    }
+    // A lista diz como aceita nomes (mesma escolha que a página do VipMe faz):
+    // vários de uma vez (AddAttendings) ou um por envio (AddAttending).
+    var base = { idEvent: idEvent, idList: idList, idPromoter: PROMOTERS[cfg.idCompany] };
+    var out = ld.allowMultipleNames === true ? enviarVarios(base, nomes) : enviarUmPorVez(base, nomes);
     // Só devolve, como repetido, nome que este pedido enviou (comparando sem
     // ligar pra maiúscula ou espaço) e com a grafia que a pessoa mandou. O
     // total que o VipMe apontou segue em skippedCount.

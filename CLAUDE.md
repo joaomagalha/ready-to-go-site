@@ -161,8 +161,9 @@ site e sem a promoter digitar:
   `.gs` (`PROMOTERS`, id da promoter por empresa; o `id_promoter` do link que ela
   manda tem que bater com o da casa). Conferir nos dados da lista
   (`GET https://api-v2.vipme.com.br/v2.0/PublicPage/GetEventListData?eventListId={lista}`):
-  `listDetail.fields` só `name`, `allowMultipleNames` (se `false`, o envio com
-  amigos não foi testado: pedir pra ela liberar), `idCompany`.
+  `listDetail.fields` só `name` e `idCompany`. `allowMultipleNames` o `.gs`
+  resolve sozinho (01/12/2026): `true` manda todos juntos (`AddAttendings`),
+  `false` manda um por vez (`AddAttending`), como a página do VipMe.
   **Empresa nova (outra casa no VipMe):** acrescentar o `idCompany` e
   o id da promoter em `PROMOTERS` no `.gs` e publicar nova versão, senão o Apps Script recusa. Lista que pede
   mais que o nome (telefone, CPF) não funciona neste fluxo.
