@@ -158,10 +158,11 @@ site e sem a promoter digitar:
 - **Festa nova com lista no VipMe:** do link do VipMe tirar `{{VIPME_EVENTO}}` (1º
   número do link `events.vipme.com.br/{evento}/{lista}`) e `{{VIPME_LISTA}}` (número
   em `/list/{lista}-lista-de-desconto`). **O promoter não vai na página:** é fixo no
-  `.gs` (`PROMOTER = 54799`, a promoter; outra promoter usando o site: mudar a
-  constante). Conferir nos dados da lista
+  `.gs` (`PROMOTERS`, id da promoter por empresa; o `id_promoter` do link que ela
+  manda tem que bater com o da casa). Conferir nos dados da lista
   (`GET https://api-v2.vipme.com.br/v2.0/PublicPage/GetEventListData?eventListId={lista}`):
-  `listDetail.fields` só `name`, `allowMultipleNames: true`, `idCompany`.
+  `listDetail.fields` só `name`, `allowMultipleNames` (se `false`, o envio com
+  amigos não foi testado: pedir pra ela liberar), `idCompany`.
   **Empresa nova (outra casa no VipMe):** acrescentar o `idCompany` em `EMPRESAS`
   no `.gs` e publicar nova versão, senão o Apps Script recusa. Lista que pede
   mais que o nome (telefone, CPF) não funciona neste fluxo.
