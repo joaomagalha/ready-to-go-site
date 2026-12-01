@@ -49,8 +49,11 @@
  */
 
 var API = 'https://api-v2.vipme.com.br/v2.0/PublicPage/';
-var EMPRESAS = [13185];  // Vilarô (Arena das Atléticas, Nostalgic)
-var PROMOTER = 54799;    // Vitória Matos no VipMe; o site não escolhe
+// Empresa (casa) no VipMe -> id da promoter nela. O site não escolhe.
+var PROMOTERS = {
+  13185: 54799, // Vilarô (Arena das Atléticas, Nostalgic, Black Party)
+  14519: 59834  // Vilarō (Baile do Egito)
+};
 var MAX_NOMES = 50;      // limite do próprio VipMe por envio
 
 var LIMITE_POR_MINUTO = 30;   // pedidos ao VipMe por minuto, no total
@@ -170,7 +173,7 @@ function doPost(e) {
     ).getContentText() || '{}');
     var ld = lista.listDetail || {}, ev = lista.eventDetail || {}, cfg = lista.publicPageConfig || {};
     var campos = (ld.fields || []).map(function (c) { return c.fieldName; });
-    if (ld.id !== idList || ev.id !== idEvent || EMPRESAS.indexOf(cfg.idCompany) < 0) {
+    if (ld.id !== idList || ev.id !== idEvent || !Object.prototype.hasOwnProperty.call(PROMOTERS, cfg.idCompany)) {
       return responder({ success: false, message: 'Lista não reconhecida' });
     }
     if (ld.isClosed || ld.isLocked) {
@@ -189,7 +192,7 @@ function doPost(e) {
     var r = UrlFetchApp.fetch(API + 'AddAttendings', {
       method: 'post',
       contentType: 'application/json',
-      payload: JSON.stringify({ idEvent: idEvent, idList: idList, idPromoter: PROMOTER, names: nomes }),
+      payload: JSON.stringify({ idEvent: idEvent, idList: idList, idPromoter: PROMOTERS[cfg.idCompany], names: nomes }),
       muteHttpExceptions: true
     });
     var out = {};
