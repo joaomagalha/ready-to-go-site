@@ -163,8 +163,8 @@ site e sem a promoter digitar:
   (`GET https://api-v2.vipme.com.br/v2.0/PublicPage/GetEventListData?eventListId={lista}`):
   `listDetail.fields` só `name`, `allowMultipleNames` (se `false`, o envio com
   amigos não foi testado: pedir pra ela liberar), `idCompany`.
-  **Empresa nova (outra casa no VipMe):** acrescentar o `idCompany` em `EMPRESAS`
-  no `.gs` e publicar nova versão, senão o Apps Script recusa. Lista que pede
+  **Empresa nova (outra casa no VipMe):** acrescentar o `idCompany` e
+  o id da promoter em `PROMOTERS` no `.gs` e publicar nova versão, senão o Apps Script recusa. Lista que pede
   mais que o nome (telefone, CPF) não funciona neste fluxo.
 - **Festa sem lista no VipMe:** apagar os 2 `data-vipme-*` do `<form>`.
 - **Travas do Apps Script (revisão de segurança de 11/11/2026):** nome só com
