@@ -87,7 +87,7 @@
 
       <div class="section reveal" style="margin-top: 24px;">
         <h1 class="event-title">BAILE DO EGITO</h1>
-        <p class="event-rule">05.12 · Atração Surpresa · Vilarô<br>Lista de Desconto por R$40,00<br>A partir das 22h</p>
+        <p class="event-rule">05.12 · Atração Surpresa · Vilarô<br>Lista de Desconto da Pista por R$40,00<br>Lista de Desconto do Open Bar por R$70,00<br>A partir das 22h</p>
         <!-- Extras da festa (16/10/2026): assets/js/festa-extras.js. data-hora (HH:mm)
              vira o horário do .ics; sem ele, evento do dia todo. -->
         <div class="festa-acoes" data-local="Vilarô, Cuiabá" data-hora="22:00">
@@ -109,6 +109,16 @@
              pra ../index.html (a página não serve pra mais nada). O card no
              index fica cinza e some 24h depois de a lista fechar. -->
         <form class="form-card" id="lista-form" data-clarity-mask="true" data-numero="5565993475757" data-evento="BAILE DO EGITO (05.12)" data-event-date="2026-12-05" data-vipme-evento="2480418" data-vipme-lista="553818">
+          <!-- Dois setores (01/12/2026, pedido da Vitória): cada rádio aponta pra
+               uma lista do VipMe (lista-desconto.js lê data-vipme-lista e data-setor).
+               553818 = Lista de desconto (pista); 553964 = Setor open bar desconto. -->
+          <fieldset class="field field-choice">
+            <legend>Setor</legend>
+            <div class="choice-row">
+              <label class="choice"><input type="radio" name="setor" value="pista" data-vipme-lista="553818" data-setor="Pista" checked><span>Pista · R$40</span></label>
+              <label class="choice"><input type="radio" name="setor" value="open-bar" data-vipme-lista="553964" data-setor="Open Bar"><span>Open Bar · R$70</span></label>
+            </div>
+          </fieldset>
           <div class="field">
             <label for="f-nome">Nome completo</label>
             <input type="text" id="f-nome" name="nome" placeholder="Nome e sobrenome" autocomplete="name" maxlength="80" required>
@@ -145,7 +155,7 @@
 
   <script src="../assets/js/event-schedule.js?v=75"></script>
   <script src="../assets/js/festa-extras.js?v=75"></script>
-  <script src="../assets/js/lista-desconto.js?v=75"></script>
+  <script src="../assets/js/lista-desconto.js?v=76"></script>
   <script src="../assets/js/reveal.js?v=75"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 

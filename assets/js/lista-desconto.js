@@ -26,8 +26,21 @@
   var ENDPOINT_PADRAO = 'https://script.google.com/macros/s/AKfycbw3phDIKzGOh88mZz1ufymIPVcUGKipbwrTcCQsMdMYAaW_lHpxapaI8OG7pToM8mmkNw/exec';
   var endpoint = form.dataset.vipmeEndpoint || ENDPOINT_PADRAO;
   var idEvento = form.dataset.vipmeEvento || '';
-  var idLista = form.dataset.vipmeLista || '';
-  var usaVipme = !!(endpoint && idEvento && idLista);
+  var idListaPadrao = form.dataset.vipmeLista || '';
+  // Festa com mais de um setor (01/12/2026, Baile do Egito): o <form> traz
+  // rádios name="setor", cada um com data-vipme-lista (a lista daquele setor no
+  // VipMe) e data-setor (nome curto, usado no plano B). Sem rádios, vale o
+  // data-vipme-lista do <form>, como sempre foi.
+  var radiosSetor = form.querySelectorAll('input[name="setor"]');
+  function setorAtual() {
+    for (var i = 0; i < radiosSetor.length; i++) if (radiosSetor[i].checked) return radiosSetor[i];
+    return null;
+  }
+  function listaAtual() {
+    var s = setorAtual();
+    return (s && s.dataset.vipmeLista) || idListaPadrao;
+  }
+  var usaVipme = !!(endpoint && idEvento && listaAtual());
 
   var botao = form.querySelector('button[type="submit"]');
   // No modo VipMe o aviso e o botão não falam mais de WhatsApp.
@@ -162,7 +175,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        idEvent: Number(idEvento), idList: Number(idLista), names: nomes
+        idEvent: Number(idEvento), idList: Number(listaAtual()), names: nomes
       }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
@@ -182,6 +195,9 @@
     // Obs: se a lista já fechou, event-schedule.js já mandou a página de
     // volta pra home antes disso rodar — não precisa de guarda aqui.
     var nomeEvento = form.dataset.evento;
+    var setor = setorAtual();
+    // O setor entra no nome do evento: vale pro WhatsApp (plano B) e pra métrica.
+    if (setor && setor.dataset.setor) nomeEvento += ' · ' + setor.dataset.setor;
     var campoNome = document.getElementById('f-nome');
     var campoAmigos = Array.prototype.slice.call(form.querySelectorAll('.amigo__nome'));
     var ruim = campoInvalido([campoNome].concat(campoAmigos));
