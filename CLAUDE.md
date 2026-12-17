@@ -79,7 +79,7 @@ Passos:
 
 4. **Cache-bust** → se mexeu no `css/style.css` **ou em qualquer arquivo de
    `assets/js/`**, subir o `?v=N` em `index.html`, em todas as páginas de
-   evento e no `_MODELO.html`. Hoje o `style.css` e os temas estão em `?v=78` (os JS seguem em `?v=75`). O JS passou a ter `?v=` em
+   evento e no `_MODELO.html`. Hoje o `style.css` está em `?v=80`, os temas em `?v=78`, o `festa-extras.js` em `?v=77` e os outros JS em `?v=75`. O JS passou a ter `?v=` em
    09/09/2026: sem isso o navegador servia o script velho junto com o HTML
    novo, e recurso novo (destaque da próxima festa, urgência) simplesmente
    não aparecia pra quem já tinha visitado o site.
@@ -120,6 +120,16 @@ Pedido da promoter (precisa vender mais camarote). Toda festa nova leva os dois:
   código de afiliado, sem desconto): o botão copia o cupom no clique, mostra o aviso e
   abre o Ticpass (script no fim de `eventos/nostalgic-19-11.html`, página apagada em 24/11/2026; copiar de `git show 7575d0f:eventos/nostalgic-19-11.html`). A
   métrica do camarote pega só `.camarote-card a[href*="wa.me"]`.
+
+## Cupom no card (17/12/2026)
+
+Festa com venda externa e cupom que o site de venda não aplica por link (Prime): o
+`<a class="event-poster">` leva `data-cupom="CODIGO"`, o CTA fica "Comprar Ingresso" e o
+código vira o chip `.event-poster__cupom` (ícone `#i-copiar`, `data-copiar="CODIGO"`) no
+lugar do preço. Toque no chip copia sem abrir o site; toque no card copia e abre o site em
+outra aba. Os dois mostram o aviso fixo `.cupom-aviso` por 9 s (`festa-extras.js`).
+Cada cupom vale só no evento dele (testado no checkout do Prime em 17/12: 5%, camarote;
+cupom de outro dia é recusado). Clarity: `cupom_copiado_toque` e `cupom_copiado_compra`.
 
 ## Extras da festa (16/10/2026)
 

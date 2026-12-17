@@ -15,11 +15,64 @@
   window.r2gMedir = medir;
 
   // ---------- index: clique no card ----------
+  // Cupom no card (17/12/2026): card com data-cupom copia o código no clique e
+  // avisa na tela; o link abre o site de venda em outra aba, onde a pessoa cola
+  // o código no checkout. O cupom não vai no link (o Prime não aplica por URL).
+  var avisoCupom = null, avisoCupomTimer = null;
+  function avisarCupom(texto) {
+    if (!avisoCupom) {
+      avisoCupom = document.createElement('p');
+      avisoCupom.className = 'cupom-aviso';
+      avisoCupom.setAttribute('role', 'status');
+      document.body.appendChild(avisoCupom);
+    }
+    avisoCupom.textContent = texto;
+    avisoCupom.classList.add('is-visivel');
+    clearTimeout(avisoCupomTimer);
+    avisoCupomTimer = setTimeout(function () { avisoCupom.classList.remove('is-visivel'); }, 9000);
+  }
+  function copiarCupom(codigo, msgOk) {
+    var ok = function () { avisarCupom(msgOk || ('Cupom ' + codigo + ' copiado! Cole no campo de cupom na hora de pagar.')); };
+    var falha = function () { avisarCupom('Seu cupom é ' + codigo + '. Anote e digite no campo de cupom na hora de pagar.'); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(codigo).then(ok, falha);
+      return;
+    }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = codigo; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta); ta.select();
+      var feito = document.execCommand('copy');
+      document.body.removeChild(ta);
+      (feito ? ok : falha)();
+    } catch (e) { falha(); }
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('.event-poster'), function (card) {
+    var t = card.querySelector('.event-poster__title');
+    var nome = t ? t.textContent.trim() : '';
     card.addEventListener('click', function () {
-      var t = card.querySelector('.event-poster__title');
-      medir('card_festa', t ? t.textContent.trim() : '');
+      medir('card_festa', nome);
+      if (card.dataset.cupom) {
+        copiarCupom(card.dataset.cupom);
+        medir('cupom_copiado_compra', nome);
+      }
     });
+    // Chip do cupom: toque copia SEM abrir o site de venda (não deixa o clique
+    // chegar no link do card).
+    var chip = card.querySelector('[data-copiar]');
+    if (chip) {
+      var copiarChip = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        copiarCupom(chip.dataset.copiar, 'Cupom ' + chip.dataset.copiar + ' copiado! Agora toque em Comprar Ingresso e cole no pagamento.');
+        medir('cupom_copiado_toque', nome);
+      };
+      chip.addEventListener('click', copiarChip);
+      chip.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') copiarChip(e);
+      });
+    }
   });
 
   // ---------- página da festa ----------
