@@ -52,7 +52,8 @@ var API = 'https://api-v2.vipme.com.br/v2.0/PublicPage/';
 // Empresa (casa) no VipMe -> id da promoter nela. O site não escolhe.
 var PROMOTERS = {
   13185: 54799, // Vilarô (Arena das Atléticas, Nostalgic, Black Party)
-  14519: 59834  // Vilarō (Baile do Egito)
+  14519: 59834, // Vilarō (Baile do Egito)
+  8040: 61064   // Baronês (Will DF)
 };
 var MAX_NOMES = 50;      // limite do próprio VipMe por envio
 var LOTE = 10;           // lista de um nome por vez: quantos vão ao mesmo tempo
